@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tetes — Save by the droplet on Aptos</title>
+<meta name="description" content="Your agent drips every round-up into a Move celengan on Aptos. Capped, pausable, harvest anytime. Play as guest in 10 seconds.">
+<link rel="icon" href="logo.png">
+<style>
+:root{--ink:#eafff3;--mut:#9fd8bb;--deep:#04231a;--panel:#073528;--line:#14532d;--gold:#f5c451;--teal:#2dd4bf;--red:#fb7185}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--deep);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 64px}
+.hero{position:relative;margin:0 -16px;min-height:78svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,35,26,.25),rgba(4,35,26,0) 40%,rgba(4,35,26,.92) 88%)}
+.hero .in{position:relative;padding:20px 20px 26px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:13px}
+.brand img{width:38px;height:38px;border-radius:10px}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(40px,11vw,58px);line-height:1.02;margin:14px 0 8px}
+h1 em{color:var(--gold);font-style:normal}
+.sub{color:var(--mut);max-width:38ch}
+.cta{margin-top:18px;display:inline-block;background:var(--gold);color:#231a02;font-weight:800;border:0;border-radius:999px;padding:15px 26px;font-size:17px;cursor:pointer;box-shadow:0 0 0 0 rgba(245,196,81,.55);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 16px rgba(245,196,81,0)}100%{box-shadow:0 0 0 0 rgba(245,196,81,0)}}
+.stats{display:flex;gap:14px;margin-top:20px;flex-wrap:nowrap}
+.stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mut);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+section{margin-top:38px}
+h2{font-family:Georgia,serif;font-size:30px;line-height:1.1;margin-bottom:6px}
+.lede{color:var(--mut)}
+.garden{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:center;position:relative;overflow:hidden}
+.plant{font-size:92px;line-height:1.15;display:inline-block;transition:transform .35s cubic-bezier(.22,1.6,.36,1);filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
+.plant.pop{transform:scale(1.18) rotate(-2deg)}
+.stage{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--teal)}
+.saved{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.saved small{font-size:14px;color:var(--mut)}
+.meter{height:12px;background:#052e21;border-radius:999px;overflow:hidden;margin:14px 0 6px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:999px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+.meterlab{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.chip{background:#052e21;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700}
+.chip b{color:var(--gold)}
+.spends{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.spend{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;color:var(--ink);cursor:pointer;font:inherit;transition:transform .15s,border-color .15s}
+.spend:active{transform:scale(.97)}
+.spend:hover{border-color:var(--teal)}
+.spend .ic{font-size:30px}
+.spend b{display:block;margin-top:6px}
+.spend span{color:var(--mut);font-size:13px}
+.spend .drip{color:var(--gold);font-weight:800}
+.drop{position:fixed;z-index:50;font-size:34px;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.ring{position:fixed;z-index:49;border:3px solid var(--teal);border-radius:50%;pointer-events:none;animation:ring .7s ease-out forwards}
+@keyframes ring{from{width:10px;height:10px;opacity:.9}to{width:130px;height:130px;opacity:0}}
+.coin{position:fixed;z-index:50;font-size:20px;pointer-events:none}
+.btn{background:var(--teal);color:#03251f;font-weight:800;border:0;border-radius:999px;padding:13px 22px;font-size:15px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid #7f1d2d}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:#0a4633;border:1px solid var(--teal);color:var(--ink);padding:12px 18px;border-radius:999px;font-weight:700;z-index:60;transition:transform .35s cubic-bezier(.22,1,.36,1);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.feed{list-style:none;margin-top:12px}
+.feed li{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.feed .t{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+tr.me td{color:var(--gold);font-weight:800}
+.note{color:var(--mut);font-size:13px;margin-top:8px}
+.proof{background:#052e21;border:1px solid var(--line);border-radius:18px;padding:16px;word-break:break-all;font-size:14px}
+.proof a{color:var(--teal)}
+ol.steps{margin:14px 0 0 20px;color:var(--mut)}ol.steps b{color:var(--ink)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s cubic-bezier(.22,1,.36,1)}
+.reveal.on{opacity:1;transform:none}
+footer{margin-top:48px;color:var(--mut);font-size:13px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <img class="bg" src="hero-web.webp" alt="A glossy droplet celengan with a sprout and gold coins in an Indonesian terraced garden">
+    <div class="shade"></div>
+    <div class="in">
+      <div class="brand"><img src="logo.png" alt=""> TETES · APTOS</div>
+      <h1>Save by<br>the <em>droplet.</em></h1>
+      <p class="sub">Every spend rounds up. Your agent drips the spare change into a Move celengan — capped per day, pausable in one tap, harvest anytime.</p>
+      <button class="cta" id="playBtn">▶ Play as guest — 10 seconds</button>
+      <div class="stats">
+        <div><b data-count="6">0</b><span>Move tests pass</span></div>
+        <div><b data-count="8">0</b><span>engine tests pass</span></div>
+        <div><b>0</b><span>wallet popups to play</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="play" class="reveal">
+    <h2>Your garden vault</h2>
+    <p class="lede">Guest mode runs the exact celengan rules in your browser. Tap a spend — watch the round-up drip.</p>
+    <div class="garden" style="margin-top:16px">
+      <div class="stage" id="stageName">Tanah Kering</div>
+      <div class="plant" id="plant">🟤</div>
+      <div class="saved"><span id="savedAmt">0.0000</span> <small>APT saved</small></div>
+      <div class="meter"><i id="capBar"></i></div>
+      <div class="meterlab"><span>Agent cap today</span><span id="capLab">0 / 0.0500 APT</span></div>
+      <div class="row">
+        <span class="chip">🔥 Streak <b id="streak">0</b> days</span>
+        <span class="chip">💧 Drips <b id="dripCount">0</b></span>
+        <span class="chip">🏦 Pool <b id="poolAmt">1.0000</b> APT</span>
+      </div>
+      <div class="row">
+        <button class="btn" id="harvestBtn">🌾 Harvest</button>
+        <button class="btn ghost" id="shareBtn">Share card</button>
+        <button class="btn danger" id="pauseBtn">⏸ Pause agent</button>
+      </div>
+    </div>
+    <div class="spends" id="spends"></div>
+    <p class="note">Round-up step 0.01 APT. Daily agent cap 0.05 APT — try to break it: the 6th drip today gets rejected, exactly like Move abort <code>E_OVER_CAP</code>.</p>
+  </section>
+
+  <section class="reveal">
+    <h2>Receipts, not promises</h2>
+    <p class="lede">Every drip writes a receipt. On-chain these are <code>Dripped</code> events from the Move module — public, auditable, no trust-me bro.</p>
+    <ul class="feed" id="feed"><li><span class="t">No drips yet — tap a spend above.</span></li></ul>
+  </section>
+
+  <section class="reveal">
+    <h2>Garden league</h2>
+    <table><thead><tr><th>#</th><th>Gardener</th><th>Saved</th><th>Streak</th></tr></thead><tbody id="board"></tbody></table>
+    <p class="note">Demo board: rival rows are illustrative until mainnet launch; <b>your row is real</b> (this device, guest mode). Honest numbers only — traction claims start when real users drip.</p>
+  </section>
+
+  <section class="reveal">
+    <h2>Why Aptos, why Move</h2>
+    <ol class="steps">
+      <li><b>Resource safety.</b> The pool and savings are <code>Coin&lt;AptosCoin&gt;</code> resources inside the vault — they cannot be copied or silently dropped.</li>
+      <li><b>Capped agent.</b> One named agent, hard daily cap, pool-only blast radius, owner kill switch. The agent can never withdraw.</li>
+      <li><b>Sub-second finality.</b> A drip confirms before the splash animation ends — savings that feel like a game, settle like a bank.</li>
+    </ol>
+  </section>
+
+  <section class="reveal">
+    <h2>Live devnet proof</h2>
+    <div class="proof" id="proof">Module <b>celengan</b> live on Aptos devnet under<br><code>0xa238b7a9…8922d796</code><br><br>
+Publish tx <a href="https://explorer.aptoslabs.com/txn/0xb9cf086d49eec6cd607541cf06c19a6a5dc20dc2ac43dacaf49a4ec984f9e780?network=devnet" target="_blank" rel="noopener">0xb9cf086d…f9e780</a> · Agent drip <a href="https://explorer.aptoslabs.com/txn/0xcbb9be4165b9fbe2221d72a6d9e25c517b3c751a2f475e460dda4a4d288d01e6?network=devnet" target="_blank" rel="noopener">0xcbb9be41…d01e6</a> · Harvest <a href="https://explorer.aptoslabs.com/txn/0x61350f49938b34b8c75154372ceafdc1d58422f7020ba881a13e43de1ef37a19?network=devnet" target="_blank" rel="noopener">0x61350f49…7a19</a><br><br>
+Over-cap drip attempt aborted on-chain: <b>E_OVER_CAP(0x4)</b> — the cap is real. Full evidence in the repo (<code>evidence/DEVNET.md</code>).</div>
+    <p class="note">Devnet is a rehearsal stage (funds are faucet APT, network resets periodically). Mainnet deployment is Milestone 1 of the grant plan — see the repo.</p>
+  </section>
+
+  <footer>Tetes · built by Agung Premana (agungvg) · open source · guest progress stays on this device</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// Engine mirror of src/engine.js / celengan.move (guest mode)
+const OCTAS=100_000_000, STEP=1_000_000, CAP=5_000_000;
+const today=()=>Math.floor(Date.now()/86400000);
+let v=JSON.parse(localStorage.getItem("tetes-v1")||"null")||{pool:100_000_000,saved:0,drippedToday:0,lastDay:null,streak:0,lastDripDay:null,total:0,paused:false,receipts:[]};
+if(new URLSearchParams(location.search).get("seed")==="demo"&&v.receipts.length===0){const d=today();v={pool:82_400_000,saved:17_600_000,drippedToday:3_500_000,lastDay:d,streak:6,lastDripDay:d,total:17_600_000,paused:false,receipts:[{amount:1500000,streak:6,total:14100000},{amount:2000000,streak:6,total:16100000},{amount:1500000,streak:6,total:17600000}]};}
+const $=id=>document.getElementById(id);
+const fmt=o=>(o/OCTAS).toFixed(4);
+function save(){localStorage.setItem("tetes-v1",JSON.stringify(v))}
+function stage(s){const a=s/OCTAS;return a>=5?["🌳","Pohon Panen"]:a>=2?["🌿","Rumpun Subur"]:a>=.5?["🌱","Tunas Kuat"]:a>=.1?["🌱","Kecambah"]:a>0?["💧","Biji Basah"]:["🟤","Tanah Kering"]}
+function render(){
+  if(v.lastDay!==today()){v.drippedToday=0}
+  const [e,n]=stage(v.saved);$("plant").textContent=e;$("stageName").textContent=n;
+  $("savedAmt").textContent=fmt(v.saved);$("poolAmt").textContent=fmt(v.pool);
+  $("streak").textContent=v.streak;$("dripCount").textContent=v.receipts.length;
+  $("capBar").style.width=Math.min(100,v.drippedToday/CAP*100)+"%";
+  $("capLab").textContent=fmt(v.drippedToday)+" / "+fmt(CAP)+" APT";
+  $("pauseBtn").textContent=v.paused?"▶ Resume agent":"⏸ Pause agent";
+  const feed=$("feed");
+  feed.innerHTML=v.receipts.length?v.receipts.slice(-6).reverse().map(r=>`<li><span>💧 +${fmt(r.amount)} APT</span><span class="t">streak ${r.streak} · total ${fmt(r.total)} APT</span></li>`).join(""):'<li><span class="t">No drips yet — tap a spend above.</span></li>';
+  const rivals=[["Sari · Bandung",0.4120,12],["Bima · Surabaya",0.2875,9],["Rina · Yogyakarta",0.1930,7],["Dodi · Makassar",0.0640,3]];
+  const rows=[...rivals.map(r=>({n:r[0],s:r[1],k:r[2],me:false})),{n:"You (guest)",s:v.saved/OCTAS,k:v.streak,me:true}].sort((a,b)=>b.s-a.s);
+  $("board").innerHTML=rows.map((r,i)=>`<tr class="${r.me?"me":""}"><td>${i+1}</td><td>${r.n}</td><td>${r.s.toFixed(4)} APT</td><td>🔥 ${r.k}</td></tr>`).join("");
+  save();
+}
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}
+let AC;function pop(f=620){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.25);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.25)}catch(e){}}
+function flyDrop(fromEl){
+  const a=fromEl.getBoundingClientRect(),b=$("plant").getBoundingClientRect();
+  const d=document.createElement("div");d.className="drop";d.textContent="💧";
+  d.style.left=(a.left+a.width/2-17)+"px";d.style.top=(a.top+10)+"px";document.body.appendChild(d);
+  const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+27);
+  d.animate([{transform:"translate(0,0) scale(.7)"},{transform:`translate(${dx*.5}px,${dy*.55-90}px) scale(1.15)`,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(.9)`}],{duration:680,easing:"cubic-bezier(.22,1,.36,1)"}).onfinish=()=>{
+    d.remove();const r=document.createElement("div");r.className="ring";
+    r.style.left=(b.left+b.width/2-5)+"px";r.style.top=(b.top+b.height/2-5)+"px";r.style.transform="translate(-50%,-50%)";
+    document.body.appendChild(r);setTimeout(()=>r.remove(),720);
+    $("plant").classList.add("pop");setTimeout(()=>$("plant").classList.remove("pop"),380);pop();
+    for(let i=0;i<7;i++){const c=document.createElement("div");c.className="coin";c.textContent="🪙";
+      c.style.left=(b.left+b.width/2)+"px";c.style.top=(b.top+b.height/2)+"px";document.body.appendChild(c);
+      const ang=Math.random()*Math.PI*2,dist=60+Math.random()*70;
+      c.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist-50}px) rotate(300deg)`,opacity:0}],{duration:750,easing:"ease-out"}).onfinish=()=>c.remove();}
+  };
+}
+function drip(amount,el){
+  if(v.paused){toast("⏸ Agent paused — kill switch on. Resume to drip.");return}
+  if(v.lastDay!==today()){v.lastDay=today();v.drippedToday=0}
+  if(v.drippedToday+amount>CAP){toast("🛑 E_OVER_CAP — daily agent cap hit. The Move module rejects this exact drip.");pop(180);return}
+  if(amount>v.pool){toast("🛑 E_POOL_TOO_SMALL — top up the pool first.");return}
+  v.pool-=amount;v.saved+=amount;v.drippedToday+=amount;v.total+=amount;
+  const d=today();
+  if(v.lastDripDay===d){}else if(v.lastDripDay!==null&&v.lastDripDay+1===d&&v.streak>0)v.streak++;else v.streak=1;
+  v.lastDripDay=d;v.receipts.push({amount,streak:v.streak,total:v.total});
+  flyDrop(el);setTimeout(render,420);
+  toast(`💧 Agent dripped +${fmt(amount)} APT into your celengan`);
+}
+const SPENDS=[["☕","Kopi susu","0.1850 APT spend",18500000],["🍜","Mie ayam","0.1230 APT spend",12300000],["🛵","Ojek online","0.2470 APT spend",24700000],["🧋","Es teh jumbo","0.0610 APT spend",6100000]];
+$("spends").innerHTML=SPENDS.map((s,i)=>{const rem=s[3]%STEP,d=rem===0?STEP:STEP-rem;return `<button class="spend" data-i="${i}" data-drip="${d}"><span class="ic">${s[0]}</span><b>${s[1]}</b><span>${s[2]}</span><br><span class="drip">💧 round-up +${fmt(d)} APT</span></button>`}).join("");
+document.querySelectorAll(".spend").forEach(b=>b.onclick=()=>drip(+b.dataset.drip,b));
+$("harvestBtn").onclick=()=>{if(v.saved<=0){toast("Nothing to harvest yet — drip first 💧");return}const a=v.saved;v.saved=0;render();toast(`🌾 Harvested ${fmt(a)} APT back to you. Garden resets, streak stays.`);pop(880)};
+$("pauseBtn").onclick=()=>{v.paused=!v.paused;render();toast(v.paused?"⏸ Agent paused instantly. Owner kill switch works.":"▶ Agent resumed.")};
+$("playBtn").onclick=()=>{document.getElementById("play").scrollIntoView({behavior:"smooth"});setTimeout(()=>{const b=document.querySelector(".spend");if(b)b.focus()},600)};
+$("shareBtn").onclick=()=>{
+  const c=document.createElement("canvas");c.width=900;c.height=1200;const x=c.getContext("2d");
+  x.fillStyle="#04231a";x.fillRect(0,0,900,1200);
+  x.fillStyle="#f5c451";x.font="700 44px Georgia";x.fillText("TETES · APTOS",60,110);
+  x.fillStyle="#eafff3";x.font="92px Georgia";x.fillText(stage(v.saved)[0]+" "+fmt(v.saved),60,300);
+  x.font="52px Georgia";x.fillText("APT saved by the droplet",60,380);
+  x.font="40px system-ui";x.fillStyle="#9fd8bb";
+  x.fillText("🔥 "+v.streak+"-day streak · 💧 "+v.receipts.length+" drips",60,480);
+  x.fillText("Capped agent · Move celengan · harvest anytime",60,560);
+  x.fillStyle="#f5c451";x.font="700 40px system-ui";x.fillText("Play as guest → tetes on Aptos",60,1080);
+  const a=document.createElement("a");a.download="tetes-share.png";a.href=c.toDataURL("image/png");a.click();
+  toast("Share card downloaded (PNG) 📸");
+};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("on")}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+document.querySelectorAll("[data-count]").forEach(el=>{const end=+el.dataset.count;let n=0;const t=setInterval(()=>{n++;el.textContent=n;if(n>=end)clearInterval(t)},140)});
+render();
+</script>
+</body>
+</html>
