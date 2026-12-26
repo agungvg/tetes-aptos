@@ -1,0 +1,4 @@
+.aptos/
+move/build/
+node_modules/
+*.key
